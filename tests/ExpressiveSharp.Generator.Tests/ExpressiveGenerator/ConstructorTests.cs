@@ -1439,7 +1439,7 @@ public class ConstructorTests : GeneratorTestBase
         // Snapshot both companion files to see whether the nested ChildDto
         // ctor is inlined or left as an opaque `new ChildDto(parent.Child)`.
         var combined = string.Join("\n\n--- next file ---\n\n",
-            result.GeneratedTrees.Select(t => t.FilePath + "\n" + t.ToString()));
+            result.GeneratedTrees.Select(t => t.FilePath.Replace('\\', '/') + "\n" + t.ToString()));
         return Verifier.Verify(combined);
     }
 }
