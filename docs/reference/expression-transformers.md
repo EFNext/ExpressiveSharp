@@ -19,7 +19,7 @@ Implementations are pure functions that take an expression tree and return a tra
 
 ## Built-in Transformers
 
-ExpressiveSharp ships with six built-in transformers in the `ExpressiveSharp.Transformers` namespace, plus one additional transformer in the `RelationalExtensions` package.
+ExpressiveSharp ships with seven built-in transformers in the `ExpressiveSharp.Transformers` namespace, plus one additional transformer in the `RelationalExtensions` package.
 
 ---
 
@@ -132,7 +132,27 @@ Opt out via `o.PreserveThrowExpressions()` if you need the original throw semant
 
 ---
 
-### 7. `RewriteIndexedSelectToRowNumber`
+### 7. `ConvertSpanMethodsToEnumerable`
+
+**Namespace:** `ExpressiveSharp.Transformers`
+
+Rewrites `MemoryExtensions.Contains`, `SequenceEqual`, `Max` and `Min` calls over an array converted to a span into the equivalent `Enumerable` calls. With C# 14 first-class spans, `array.Contains(x)` and `array.SequenceEqual(y)` bind to the span overloads, and from .NET 11 so do `array.Max()` and `array.Min()`; LINQ providers cannot translate the array-to-span conversion, and it cannot be client-evaluated because a span cannot be boxed.
+
+**Before:**
+```csharp
+MemoryExtensions.Contains((ReadOnlySpan<Status>)OpenStatuses, o.Status)
+```
+
+**After:**
+```csharp
+Enumerable.Contains(OpenStatuses, o.Status)
+```
+
+An omitted or `null` comparer is dropped; an explicit comparer is passed to the `Enumerable` overload. Other span methods (for example `IndexOf`) and spans that are not converted from an array are left unchanged.
+
+---
+
+### 8. `RewriteIndexedSelectToRowNumber`
 
 **Namespace:** `ExpressiveSharp.EntityFrameworkCore.RelationalExtensions.Transformers`
 **Package:** `ExpressiveSharp.EntityFrameworkCore.RelationalExtensions`
@@ -192,6 +212,7 @@ This applies (in this order):
 4. `FlattenTupleComparisons`
 5. `FlattenConcatArrayCalls`
 6. `FlattenBlockExpressions`
+7. `ConvertSpanMethodsToEnumerable`
 
 No per-member configuration is needed when using `UseExpressives()`.
 

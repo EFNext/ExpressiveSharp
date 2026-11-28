@@ -60,6 +60,7 @@ Understanding the internals of ExpressiveSharp helps you use it effectively and 
 |  | - FlattenTupleComparisons                            | |
 |  | - FlattenConcatArrayCalls                            | |
 |  | - FlattenBlockExpressions                            | |
+|  | - ConvertSpanMethodsToEnumerable                     | |
 |  | - (Plugin-contributed transformers)                  | |
 |  +-----------------------------------------------------+ |
 |           |                                               |
@@ -166,7 +167,7 @@ This means `[Expressive]` members can reference other `[Expressive]` members fre
 
 ### Transformer Pipeline
 
-After expansion, transformers adapt the expression tree for the target LINQ provider. When `UseExpressives()` is active, six built-in transformers run automatically:
+After expansion, transformers adapt the expression tree for the target LINQ provider. When `UseExpressives()` is active, seven built-in transformers run automatically:
 
 | Transformer | Purpose |
 |---|---|
@@ -176,6 +177,7 @@ After expansion, transformers adapt the expression tree for the target LINQ prov
 | `FlattenTupleComparisons` | Replaces `ValueTuple` field access with underlying arguments for direct comparison |
 | `FlattenConcatArrayCalls` | Rewrites `string.Concat(string[])` (used by 5+-part interpolations) into 2/3/4-arg `string.Concat` calls EF Core can translate |
 | `FlattenBlockExpressions` | Inlines block-local variables and removes `Expression.Block` nodes |
+| `ConvertSpanMethodsToEnumerable` | Rewrites `MemoryExtensions.Contains`/`SequenceEqual`/`Max`/`Min` over an array-to-span conversion (what C# 14 binds `array.Contains(x)` to) into the `Enumerable` equivalents |
 
 Plugins can contribute additional transformers via `IExpressivePlugin.GetTransformers()`.
 

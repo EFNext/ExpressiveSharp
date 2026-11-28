@@ -18,7 +18,8 @@ public static class MongoExpressiveOptions
             new RemoveNullConditionalPatterns(),
             new FlattenTupleComparisons(),
             new FlattenConcatArrayCalls(),
-            new FlattenBlockExpressions());
+            new FlattenBlockExpressions(),
+            new ConvertSpanMethodsToEnumerable());
         return options;
     }
 }
