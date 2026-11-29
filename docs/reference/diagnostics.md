@@ -42,6 +42,7 @@ See [Troubleshooting](./troubleshooting) for symptom-oriented guidance -- find t
 | [EXP0030](#exp0030) | Warning | `WindowFunction.Ntile` requires a positive bucket count | -- |
 | [EXP0031](#exp0031) | Warning | `WindowFunction.Lag`/`Lead` offset must be non-negative | -- |
 | [EXP0032](#exp0032) | Warning | Override of an `[Expressive]` member is missing `[Expressive]` | [Add `[Expressive]`](#exp0025-fix) |
+| [EXP0033](#exp0033) | Info | Enum method is expanded per enum value | [Add `[Expressive]`](#exp0025-fix) |
 | [EXP1001](#exp1001) | Warning | Replace `[Projectable]` with `[Expressive]` | [Replace attribute](#exp1001-fix) |
 | [EXP1002](#exp1002) | Warning | Replace `UseProjectables()` with `UseExpressives()` | [Replace method call](#exp1002-fix) |
 | [EXP1003](#exp1003) | Warning | Replace Projectables namespace | [Replace namespace](#exp1003-fix) |
@@ -642,7 +643,7 @@ public double Total => Price * Quantity;
 ```
 
 ::: tip
-Enum method calls are excluded from this diagnostic -- the generator expands those automatically via per-value ternary chains, so `[Expressive]` is not needed on the enum extension method.
+Enum method calls are excluded from this diagnostic -- the generator expands those automatically via per-value ternary chains, so `[Expressive]` is not needed on the enum extension method. Those calls report [EXP0033](#exp0033) instead, which explains the trade-off.
 :::
 
 ---
@@ -802,6 +803,44 @@ class Dog : Animal
 ```
 
 If the override intentionally should not be translated (it stays client-only), mark it `[NotExpressive]` to silence the diagnostic.
+
+---
+
+### EXP0033 -- Enum method is expanded per enum value {#exp0033}
+
+**Severity:** Info
+**Category:** Design
+
+**Message:**
+```
+Method '{0}' is called on an enum and is not marked [Expressive], so it is evaluated once per enum
+value and translated to a conditional over every value. Add [Expressive] to translate its body
+instead, or [NotExpressive] to silence this.
+```
+
+**Cause:** A method is called on an enum (or nullable enum) value inside an `[Expressive]` member, an `ExpressionPolyfill.Create()` lambda, or an `IExpressiveQueryable<T>` lambda, and the method is not marked `[Expressive]`. The generator cannot translate its body, so it calls the method once for each enum value and lets the provider evaluate each call on the client:
+
+```csharp
+public static bool IsOpen(this Status s) => OpenStatuses.Contains(s);   // not [Expressive]
+
+[Expressive]
+public bool IsVisible => Status.IsOpen();   // ℹ EXP0033
+```
+
+```sql
+WHERE CASE WHEN "Status" = 0 THEN 1 WHEN "Status" = 1 THEN 1 WHEN "Status" = 2 THEN 0 ELSE 0 END
+```
+
+This works for any method body, but the database cannot match the `CASE` against an index.
+
+**Fix:** Choose how the method should reach the provider:
+
+- If its body is translatable, add `[Expressive]` (the [Add `[Expressive]`](#exp0025-fix) code fix does this). The body is then inlined and translated as written, for example `WHERE "Status" IN (0, 1)`.
+- If its body only works in C# (a dictionary lookup, reading a `[Description]` attribute), leave it unmarked: per-value expansion is the right strategy. Mark it `[NotExpressive]` to silence the diagnostic.
+
+::: warning
+Adding `[Expressive]` to an enum method whose body the provider cannot translate makes queries that use it in `Where`, `OrderBy` or `GroupBy` fail at runtime with a translation error.
+:::
 
 ---
 

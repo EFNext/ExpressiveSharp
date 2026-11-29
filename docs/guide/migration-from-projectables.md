@@ -124,7 +124,7 @@ Both the old `Ignore` and `Rewrite` behaviors converge to the same result in Exp
 |---|---|
 | `UseMemberBody = "SomeMethod"` | Replace with `[ExpressiveProperty]` or plain `[ExpressiveFor]`. See [Migrating UseMemberBody](#migrating-usememberbody) below. |
 | `AllowBlockBody = true` | Keep -- block bodies remain opt-in. Set per-member or globally via `Expressive_AllowBlockBody` MSBuild property. |
-| `ExpandEnumMethods = true` | Remove -- enum method expansion is enabled by default. |
+| `ExpandEnumMethods = true` | Remove -- enum method expansion is enabled by default. Enum methods marked `[Expressive]` are inlined instead of expanded, as `[Projectable]` ones were. |
 | `CompatibilityMode.Full / .Limited` | Remove -- only the full approach exists. |
 
 ### Migrating `UseMemberBody`

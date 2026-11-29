@@ -90,7 +90,7 @@ Unlike Projectables, which required a per-member `NullConditionalRewriteSupport`
 :::
 
 ::: info No ExpandEnumMethods property
-ExpressiveSharp always expands enum extension methods into per-value ternary chains automatically. There is no opt-in flag needed.
+ExpressiveSharp expands calls to enum methods into per-value ternary chains automatically. There is no opt-in flag needed. The exception is an enum method that is itself marked `[Expressive]`: it is inlined like any other `[Expressive]` member, so a predicate such as `Statuses.Contains(status)` translates to a single `IN` test instead of a `CASE` over every value.
 :::
 
 ::: info No CompatibilityMode
