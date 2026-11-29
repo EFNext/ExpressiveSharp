@@ -1,6 +1,6 @@
 # Custom Transformers
 
-Expression transformers adapt expression trees for specific consumers at runtime. ExpressiveSharp includes six built-in transformers for EF Core compatibility, and you can create your own for custom LINQ providers or specialized rewriting needs.
+Expression transformers adapt expression trees for specific consumers at runtime. ExpressiveSharp includes seven built-in transformers for EF Core compatibility, and you can create your own for custom LINQ providers or specialized rewriting needs.
 
 ## The `IExpressionTreeTransformer` Interface
 
@@ -140,6 +140,7 @@ When `UseExpressives()` is configured for EF Core, the transformer pipeline runs
    - `FlattenTupleComparisons`
    - `FlattenConcatArrayCalls`
    - `FlattenBlockExpressions`
+   - `ConvertSpanMethodsToEnumerable`
 3. **Plugin-contributed transformers** (from `IExpressivePlugin.GetTransformers()`) -- applied after the built-in transformers.
 
 When using `ExpandExpressives()` outside of EF Core, only the globally registered transformers (via `ExpressiveOptions.Default`) and any transformers passed as arguments are applied, along with per-member transformers from the attribute.
@@ -186,8 +187,9 @@ The `RelationalExtensions` package uses this exact pattern to register the `Rewr
 | `FlattenTupleComparisons` | Replaces `ValueTuple` field access with underlying arguments | Providers that cannot translate `ValueTuple` construction |
 | `FlattenConcatArrayCalls` | Rewrites `string.Concat(string[])` into 2/3/4-arg overloads | Providers that cannot translate `NewArrayInit` of non-constants |
 | `ConvertLoopsToLinq` | Rewrites `LoopExpression` to LINQ method calls | Providers that cannot translate loop expressions |
+| `ConvertSpanMethodsToEnumerable` | Rewrites span-based `Contains`/`SequenceEqual`/`Max`/`Min` over arrays to `Enumerable` calls | Providers that cannot translate the C# 14 array-to-span conversion |
 
-All six are applied automatically by `UseExpressives()`. You only need to use them manually if you are working with a non-EF-Core LINQ provider or calling `ExpandExpressives()` directly.
+All seven are applied automatically by `UseExpressives()`. You only need to use them manually if you are working with a non-EF-Core LINQ provider or calling `ExpandExpressives()` directly.
 
 ## Testing Transformers
 

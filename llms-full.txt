@@ -3527,7 +3527,7 @@ url: 'https://efnext.github.io/ExpressiveSharp/advanced/custom-transformers.md'
 ---
 # Custom Transformers
 
-Expression transformers adapt expression trees for specific consumers at runtime. ExpressiveSharp includes six built-in transformers for EF Core compatibility, and you can create your own for custom LINQ providers or specialized rewriting needs.
+Expression transformers adapt expression trees for specific consumers at runtime. ExpressiveSharp includes seven built-in transformers for EF Core compatibility, and you can create your own for custom LINQ providers or specialized rewriting needs.
 
 ## The `IExpressionTreeTransformer` Interface
 
@@ -3676,6 +3676,7 @@ When `UseExpressives()` is configured for EF Core, the transformer pipeline runs
    * `FlattenTupleComparisons`
    * `FlattenConcatArrayCalls`
    * `FlattenBlockExpressions`
+   * `ConvertSpanMethodsToEnumerable`
 3. **Plugin-contributed transformers** (from `IExpressivePlugin.GetTransformers()`) -- applied after the built-in transformers.
 
 When using `ExpandExpressives()` outside of EF Core, only the globally registered transformers (via `ExpressiveOptions.Default`) and any transformers passed as arguments are applied, along with per-member transformers from the attribute.
@@ -3722,8 +3723,9 @@ The `RelationalExtensions` package uses this exact pattern to register the `Rewr
 | `FlattenTupleComparisons` | Replaces `ValueTuple` field access with underlying arguments | Providers that cannot translate `ValueTuple` construction |
 | `FlattenConcatArrayCalls` | Rewrites `string.Concat(string[])` into 2/3/4-arg overloads | Providers that cannot translate `NewArrayInit` of non-constants |
 | `ConvertLoopsToLinq` | Rewrites `LoopExpression` to LINQ method calls | Providers that cannot translate loop expressions |
+| `ConvertSpanMethodsToEnumerable` | Rewrites span-based `Contains`/`SequenceEqual`/`Max`/`Min` over arrays to `Enumerable` calls | Providers that cannot translate the C# 14 array-to-span conversion |
 
-All six are applied automatically by `UseExpressives()`. You only need to use them manually if you are working with a non-EF-Core LINQ provider or calling `ExpandExpressives()` directly.
+All seven are applied automatically by `UseExpressives()`. You only need to use them manually if you are working with a non-EF-Core LINQ provider or calling `ExpandExpressives()` directly.
 
 ## Testing Transformers
 
@@ -5372,6 +5374,7 @@ services.AddDbContext<MyDbContext>(options =>
    * `FlattenTupleComparisons` — rewrites tuple field access to direct comparisons
    * `FlattenConcatArrayCalls` — flattens `string.Concat(string[])` into chained 2/3/4-arg `Concat` calls
    * `FlattenBlockExpressions` — inlines block-local variables and removes `Expression.Block` nodes
+   * `ConvertSpanMethodsToEnumerable` — rewrites C# 14 span-based `array.Contains`/`SequenceEqual`/`Max`/`Min` calls to their `Enumerable` equivalents
 
 ::: warning String interpolation format specifiers
 String interpolation with format specifiers like `$"{Price:F2}"` generates `ToString(format)` at the expression tree level. EF Core cannot translate `ToString(string)` to SQL — in a final `Select` projection this silently falls back to client evaluation, but in `Where`, `OrderBy`, or other server-evaluated positions it throws at runtime. Simple interpolation without format specifiers (e.g., `$"Order #{Id}"`) is usually server-translatable because EF Core natively translates the 2/3/4-argument `string.Concat` overloads to SQL concatenation. For interpolations with 5+ parts, the emitter produces `string.Concat(string[])`; the `FlattenConcatArrayCalls` transformer listed above rewrites this into EF Core-translatable `Concat` calls.
@@ -5614,7 +5617,7 @@ Implementations are pure functions that take an expression tree and return a tra
 
 ## Built-in Transformers
 
-ExpressiveSharp ships with six built-in transformers in the `ExpressiveSharp.Transformers` namespace, plus one additional transformer in the `RelationalExtensions` package.
+ExpressiveSharp ships with seven built-in transformers in the `ExpressiveSharp.Transformers` namespace, plus one additional transformer in the `RelationalExtensions` package.
 
 ***
 
@@ -5733,7 +5736,29 @@ Opt out via `o.PreserveThrowExpressions()` if you need the original throw semant
 
 ***
 
-### 7. `RewriteIndexedSelectToRowNumber`
+### 7. `ConvertSpanMethodsToEnumerable`
+
+**Namespace:** `ExpressiveSharp.Transformers`
+
+Rewrites `MemoryExtensions.Contains`, `SequenceEqual`, `Max` and `Min` calls over an array converted to a span into the equivalent `Enumerable` calls. With C# 14 first-class spans, `array.Contains(x)` and `array.SequenceEqual(y)` bind to the span overloads, and from .NET 11 so do `array.Max()` and `array.Min()`; LINQ providers cannot translate the array-to-span conversion, and it cannot be client-evaluated because a span cannot be boxed.
+
+**Before:**
+
+```csharp
+MemoryExtensions.Contains((ReadOnlySpan<Status>)OpenStatuses, o.Status)
+```
+
+**After:**
+
+```csharp
+Enumerable.Contains(OpenStatuses, o.Status)
+```
+
+An omitted or `null` comparer is dropped; an explicit comparer is passed to the `Enumerable` overload. Other span methods (for example `IndexOf`) and spans that are not converted from an array are left unchanged.
+
+***
+
+### 8. `RewriteIndexedSelectToRowNumber`
 
 **Namespace:** `ExpressiveSharp.EntityFrameworkCore.RelationalExtensions.Transformers`
 **Package:** `ExpressiveSharp.EntityFrameworkCore.RelationalExtensions`
@@ -5796,6 +5821,7 @@ This applies (in this order):
 4. `FlattenTupleComparisons`
 5. `FlattenConcatArrayCalls`
 6. `FlattenBlockExpressions`
+7. `ConvertSpanMethodsToEnumerable`
 
 No per-member configuration is needed when using `UseExpressives()`.
 
@@ -6837,6 +6863,7 @@ Understanding the internals of ExpressiveSharp helps you use it effectively and 
 |  | - FlattenTupleComparisons                            | |
 |  | - FlattenConcatArrayCalls                            | |
 |  | - FlattenBlockExpressions                            | |
+|  | - ConvertSpanMethodsToEnumerable                     | |
 |  | - (Plugin-contributed transformers)                  | |
 |  +-----------------------------------------------------+ |
 |           |                                               |
@@ -6943,7 +6970,7 @@ This means `[Expressive]` members can reference other `[Expressive]` members fre
 
 ### Transformer Pipeline
 
-After expansion, transformers adapt the expression tree for the target LINQ provider. When `UseExpressives()` is active, six built-in transformers run automatically:
+After expansion, transformers adapt the expression tree for the target LINQ provider. When `UseExpressives()` is active, seven built-in transformers run automatically:
 
 | Transformer | Purpose |
 |---|---|
@@ -6953,6 +6980,7 @@ After expansion, transformers adapt the expression tree for the target LINQ prov
 | `FlattenTupleComparisons` | Replaces `ValueTuple` field access with underlying arguments for direct comparison |
 | `FlattenConcatArrayCalls` | Rewrites `string.Concat(string[])` (used by 5+-part interpolations) into 2/3/4-arg `string.Concat` calls EF Core can translate |
 | `FlattenBlockExpressions` | Inlines block-local variables and removes `Expression.Block` nodes |
+| `ConvertSpanMethodsToEnumerable` | Rewrites `MemoryExtensions.Contains`/`SequenceEqual`/`Max`/`Min` over an array-to-span conversion (what C# 14 binds `array.Contains(x)` to) into the `Enumerable` equivalents |
 
 Plugins can contribute additional transformers via `IExpressivePlugin.GetTransformers()`.
 
@@ -8246,7 +8274,7 @@ options.UseSqlServer(connectionString)
        .UseExpressives(opts => opts.AddPlugin(new MyPlugin()));
 ```
 
-`UseExpressives()` automatically registers six transformers as global defaults (`ReplaceThrowWithDefault`, `ConvertLoopsToLinq`, `RemoveNullConditionalPatterns`, `FlattenTupleComparisons`, `FlattenConcatArrayCalls`, `FlattenBlockExpressions`), sets up the query compiler decorator, and configures model conventions. `ReplaceThrowWithDefault` can be opted out via `o => o.PreserveThrowExpressions()`.
+`UseExpressives()` automatically registers seven transformers as global defaults (`ReplaceThrowWithDefault`, `ConvertLoopsToLinq`, `RemoveNullConditionalPatterns`, `FlattenTupleComparisons`, `FlattenConcatArrayCalls`, `FlattenBlockExpressions`, `ConvertSpanMethodsToEnumerable`), sets up the query compiler decorator, and configures model conventions. `ReplaceThrowWithDefault` can be opted out via `o => o.PreserveThrowExpressions()`.
 
 ### Null-Conditional Handling
 
