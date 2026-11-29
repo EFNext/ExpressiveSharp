@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795913647895,
+  "lastUpdate": 1795915467987,
   "repoUrl": "https://github.com/EFNext/ExpressiveSharp",
   "entries": {
     "ExpressiveSharp Benchmarks": [
@@ -39090,6 +39090,552 @@ window.BENCHMARK_DATA = {
             "value": 250294286.72,
             "unit": "ns",
             "range": "± 4852056.135585969"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "2912652+koenbeuk@users.noreply.github.com",
+            "name": "Koen",
+            "username": "koenbeuk"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "90ed77202a992a8600c8859229758436c028a09d",
+          "message": "Merge pull request #118 from EFNext/fix/null-guard-captured-values\n\nfix: keep null guards on captured values in RemoveNullConditionalPatterns",
+          "timestamp": "2026-11-29T00:32:05Z",
+          "tree_id": "75c7ce7d231e35b880649c0e950d512629137f77",
+          "url": "https://github.com/EFNext/ExpressiveSharp/commit/90ed77202a992a8600c8859229758436c028a09d"
+        },
+        "date": 1795915462206,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "ExpressiveSharp.Benchmarks.EFCoreQueryOverheadBenchmarks.Baseline",
+            "value": 4488.011240005493,
+            "unit": "ns",
+            "range": "± 112.47331390519466"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionReplacerBenchmarks.Replace_Property",
+            "value": 2042.08431296513,
+            "unit": "ns",
+            "range": "± 45.57148102544615"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.Resolve_Property",
+            "value": 4.404980642596881,
+            "unit": "ns",
+            "range": "± 0.30412374826387734"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.TransformerBenchmarks.Transform_RemoveNullConditionalPatterns",
+            "value": 134.83514871420684,
+            "unit": "ns",
+            "range": "± 2.5687626018994165"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.EFCoreQueryOverheadBenchmarks.WithExpressives_Property",
+            "value": 12752.686775996768,
+            "unit": "ns",
+            "range": "± 389.64144754695354"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionReplacerBenchmarks.Replace_Method",
+            "value": 2127.1506944383896,
+            "unit": "ns",
+            "range": "± 86.89497574943054"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.Resolve_Method",
+            "value": 5.153111907067122,
+            "unit": "ns",
+            "range": "± 0.09816677827423599"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.TransformerBenchmarks.Transform_FlattenBlockExpressions",
+            "value": 38.75381313608243,
+            "unit": "ns",
+            "range": "± 1.0633620677287936"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.EFCoreQueryOverheadBenchmarks.WithExpressives_Method",
+            "value": 12234.05352331091,
+            "unit": "ns",
+            "range": "± 249.9787810474349"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionReplacerBenchmarks.Replace_NullConditional",
+            "value": 3575.047811654898,
+            "unit": "ns",
+            "range": "± 66.93266485473278"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.Resolve_MethodWithParams",
+            "value": 5.384964720442377,
+            "unit": "ns",
+            "range": "± 0.20969625809273446"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.TransformerBenchmarks.Transform_ConvertLoopsToLinq",
+            "value": 39.787756179387756,
+            "unit": "ns",
+            "range": "± 2.969692236885983"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.EFCoreQueryOverheadBenchmarks.WithExpressives_NullConditional",
+            "value": 16540.400480143227,
+            "unit": "ns",
+            "range": "± 1146.8972955582262"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionReplacerBenchmarks.Replace_BlockBody",
+            "value": 3922.410336724643,
+            "unit": "ns",
+            "range": "± 65.36288949271557"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.Resolve_Constructor",
+            "value": 4.294228602999023,
+            "unit": "ns",
+            "range": "± 0.1804874898225305"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.TransformerBenchmarks.Transform_FlattenTupleComparisons",
+            "value": 34.3739260664353,
+            "unit": "ns",
+            "range": "± 0.3960727883166419"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.EFCoreQueryOverheadBenchmarks.ColdStart_WithExpressives",
+            "value": 45126.80232456752,
+            "unit": "ns",
+            "range": "± 1243.3095359538313"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionReplacerBenchmarks.Replace_DeepChain",
+            "value": 12474.80473949291,
+            "unit": "ns",
+            "range": "± 167.85216356274034"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.ResolveViaReflection_Property",
+            "value": 4.14089475510021,
+            "unit": "ns",
+            "range": "± 0.07149838413234672"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.TransformerBenchmarks.ExpandExpressives_FullPipeline",
+            "value": 12575.888539281385,
+            "unit": "ns",
+            "range": "± 613.4335386128803"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.EFCoreQueryOverheadBenchmarks.ColdStart_Baseline",
+            "value": 35855.177018385664,
+            "unit": "ns",
+            "range": "± 514.0814606654694"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.ResolveViaReflection_Method",
+            "value": 5.109765724944217,
+            "unit": "ns",
+            "range": "± 0.09946682294219067"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.ResolveViaReflection_MethodWithParams",
+            "value": 5.12196168800195,
+            "unit": "ns",
+            "range": "± 0.1671903023055365"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.ExpressionResolverBenchmarks.ResolveViaReflection_Constructor",
+            "value": 4.161552082215037,
+            "unit": "ns",
+            "range": "± 0.11351412939751021"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Cold(NoiseInvocationsPerFile: 0)",
+            "value": 3422555.8337053573,
+            "unit": "ns",
+            "range": "± 53933.10789216926"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Incremental_EditCallSiteFile(NoiseInvocationsPerFile: 0)",
+            "value": 3396117.3525053877,
+            "unit": "ns",
+            "range": "± 109353.39660798598"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Cold_E2E(NoiseInvocationsPerFile: 0)",
+            "value": 3533044.811921296,
+            "unit": "ns",
+            "range": "± 62257.544560828515"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Incremental_EditCallSiteFile_E2E(NoiseInvocationsPerFile: 0)",
+            "value": 3427532.0416666665,
+            "unit": "ns",
+            "range": "± 161935.98106745197"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Cold(CallSiteCount: 1)",
+            "value": 92876.48787715517,
+            "unit": "ns",
+            "range": "± 5520.166997193315"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditEntityFile(CallSiteCount: 1)",
+            "value": 75498.12023083917,
+            "unit": "ns",
+            "range": "± 1677.6083231081313"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditQueryFile(CallSiteCount: 1)",
+            "value": 77132.9025785006,
+            "unit": "ns",
+            "range": "± 1424.4138312225534"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Cold_E2E(CallSiteCount: 1)",
+            "value": 93916.0065749596,
+            "unit": "ns",
+            "range": "± 1746.6738697879264"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditEntityFile_E2E(CallSiteCount: 1)",
+            "value": 78058.81984947468,
+            "unit": "ns",
+            "range": "± 2233.303348001669"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditQueryFile_E2E(CallSiteCount: 1)",
+            "value": 78982.50909830729,
+            "unit": "ns",
+            "range": "± 1725.7779438063383"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator(ExpressiveCount: 1)",
+            "value": 647170.4947265625,
+            "unit": "ns",
+            "range": "± 76244.98960575735"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_NoiseChange(ExpressiveCount: 1)",
+            "value": 669893.1671605604,
+            "unit": "ns",
+            "range": "± 69891.02342817266"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_ExpressiveChange(ExpressiveCount: 1)",
+            "value": 685954.2764322917,
+            "unit": "ns",
+            "range": "± 71517.41190884472"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_Incremental_NoiseChange(ExpressiveCount: 1)",
+            "value": 545929.5973307291,
+            "unit": "ns",
+            "range": "± 61534.259013342285"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_Incremental_ExpressiveChange(ExpressiveCount: 1)",
+            "value": 535744.5144127156,
+            "unit": "ns",
+            "range": "± 9750.751927667176"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Cold(FileCount: 1)",
+            "value": 302022.27186802455,
+            "unit": "ns",
+            "range": "± 15319.84653473065"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditCallSiteFile(FileCount: 1)",
+            "value": 283329.6866455078,
+            "unit": "ns",
+            "range": "± 8396.27040964322"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditNoiseFile(FileCount: 1)",
+            "value": 271357.68763671874,
+            "unit": "ns",
+            "range": "± 8365.486873323995"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Cold_E2E(FileCount: 1)",
+            "value": 300360.0437282986,
+            "unit": "ns",
+            "range": "± 5879.669542588745"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditCallSiteFile_E2E(FileCount: 1)",
+            "value": 276761.8129446847,
+            "unit": "ns",
+            "range": "± 4087.893243791862"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditNoiseFile_E2E(FileCount: 1)",
+            "value": 277075.0156792535,
+            "unit": "ns",
+            "range": "± 10523.67362010247"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Cold(FileCount: 5)",
+            "value": 1358829.543795072,
+            "unit": "ns",
+            "range": "± 28633.032260811797"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditCallSiteFile(FileCount: 5)",
+            "value": 1335541.3466796875,
+            "unit": "ns",
+            "range": "± 56062.07986505067"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditNoiseFile(FileCount: 5)",
+            "value": 1354181.0875651042,
+            "unit": "ns",
+            "range": "± 89793.95349563751"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Cold_E2E(FileCount: 5)",
+            "value": 1389398.4439174107,
+            "unit": "ns",
+            "range": "± 58072.511591315015"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditCallSiteFile_E2E(FileCount: 5)",
+            "value": 1325430.3650996767,
+            "unit": "ns",
+            "range": "± 63897.55831031581"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditNoiseFile_E2E(FileCount: 5)",
+            "value": 1294302.472377232,
+            "unit": "ns",
+            "range": "± 28444.075048392016"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Cold(CallSiteCount: 10)",
+            "value": 545709.5165318081,
+            "unit": "ns",
+            "range": "± 8180.529786447437"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditEntityFile(CallSiteCount: 10)",
+            "value": 537742.1301106771,
+            "unit": "ns",
+            "range": "± 34719.08686992917"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditQueryFile(CallSiteCount: 10)",
+            "value": 556115.974754051,
+            "unit": "ns",
+            "range": "± 17401.217602836015"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Cold_E2E(CallSiteCount: 10)",
+            "value": 565649.5728236607,
+            "unit": "ns",
+            "range": "± 9657.424706454167"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditEntityFile_E2E(CallSiteCount: 10)",
+            "value": 544785.7220837823,
+            "unit": "ns",
+            "range": "± 19013.788000036104"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditQueryFile_E2E(CallSiteCount: 10)",
+            "value": 537634.0866699219,
+            "unit": "ns",
+            "range": "± 18418.345278273337"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Cold(FileCount: 10)",
+            "value": 2667150.043402778,
+            "unit": "ns",
+            "range": "± 57666.74600558242"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditCallSiteFile(FileCount: 10)",
+            "value": 2576330.038762019,
+            "unit": "ns",
+            "range": "± 58116.80767255837"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditNoiseFile(FileCount: 10)",
+            "value": 2615109.007233796,
+            "unit": "ns",
+            "range": "± 126526.10320804441"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Cold_E2E(FileCount: 10)",
+            "value": 2678279.948172433,
+            "unit": "ns",
+            "range": "± 92228.87191029309"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditCallSiteFile_E2E(FileCount: 10)",
+            "value": 2575111.6472252156,
+            "unit": "ns",
+            "range": "± 73438.89851658011"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillMultiFileBenchmarks.Incremental_EditNoiseFile_E2E(FileCount: 10)",
+            "value": 2649479.6841145833,
+            "unit": "ns",
+            "range": "± 105793.10239358759"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Cold(NoiseInvocationsPerFile: 25)",
+            "value": 3753028.3660714286,
+            "unit": "ns",
+            "range": "± 125483.58147271941"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Incremental_EditCallSiteFile(NoiseInvocationsPerFile: 25)",
+            "value": 3477086.10140625,
+            "unit": "ns",
+            "range": "± 80901.86299982294"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Cold_E2E(NoiseInvocationsPerFile: 25)",
+            "value": 3653725.711495536,
+            "unit": "ns",
+            "range": "± 256923.37864394783"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Incremental_EditCallSiteFile_E2E(NoiseInvocationsPerFile: 25)",
+            "value": 3527897.9040948274,
+            "unit": "ns",
+            "range": "± 96532.73680923256"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Cold(CallSiteCount: 100)",
+            "value": 5294896.338252314,
+            "unit": "ns",
+            "range": "± 79754.72762318228"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditEntityFile(CallSiteCount: 100)",
+            "value": 5021736.204799107,
+            "unit": "ns",
+            "range": "± 121726.25606544671"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditQueryFile(CallSiteCount: 100)",
+            "value": 5284565.571928879,
+            "unit": "ns",
+            "range": "± 154579.61644403194"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Cold_E2E(CallSiteCount: 100)",
+            "value": 5139136.648148148,
+            "unit": "ns",
+            "range": "± 144787.80670095305"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditEntityFile_E2E(CallSiteCount: 100)",
+            "value": 5168117.330528846,
+            "unit": "ns",
+            "range": "± 152664.7595282338"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillSingleFileBenchmarks.Incremental_EditQueryFile_E2E(CallSiteCount: 100)",
+            "value": 5156906.888020833,
+            "unit": "ns",
+            "range": "± 261058.4931427839"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator(ExpressiveCount: 100)",
+            "value": 26878641.35517241,
+            "unit": "ns",
+            "range": "± 2240475.380436388"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_NoiseChange(ExpressiveCount: 100)",
+            "value": 27414727.151666664,
+            "unit": "ns",
+            "range": "± 2702917.3599817697"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_ExpressiveChange(ExpressiveCount: 100)",
+            "value": 26539056.15,
+            "unit": "ns",
+            "range": "± 3303234.8713616966"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_Incremental_NoiseChange(ExpressiveCount: 100)",
+            "value": 26442064.025862068,
+            "unit": "ns",
+            "range": "± 2416558.558552095"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_Incremental_ExpressiveChange(ExpressiveCount: 100)",
+            "value": 24684296.702083334,
+            "unit": "ns",
+            "range": "± 2441350.819525819"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Cold(NoiseInvocationsPerFile: 100)",
+            "value": 4118514.266826923,
+            "unit": "ns",
+            "range": "± 55553.074152999405"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Incremental_EditCallSiteFile(NoiseInvocationsPerFile: 100)",
+            "value": 3716619.6475,
+            "unit": "ns",
+            "range": "± 61027.120330083555"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Cold_E2E(NoiseInvocationsPerFile: 100)",
+            "value": 4163322.673900463,
+            "unit": "ns",
+            "range": "± 74917.13309192368"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.PolyfillColdBuildWithNoiseBenchmarks.Incremental_EditCallSiteFile_E2E(NoiseInvocationsPerFile: 100)",
+            "value": 3623576.8981584823,
+            "unit": "ns",
+            "range": "± 92128.69606625412"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator(ExpressiveCount: 1000)",
+            "value": 248484548.75862068,
+            "unit": "ns",
+            "range": "± 13776269.285102973"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_NoiseChange(ExpressiveCount: 1000)",
+            "value": 244224470.1111111,
+            "unit": "ns",
+            "range": "± 13487589.585477194"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_ExpressiveChange(ExpressiveCount: 1000)",
+            "value": 251871391.37931034,
+            "unit": "ns",
+            "range": "± 20253405.080907084"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_Incremental_NoiseChange(ExpressiveCount: 1000)",
+            "value": 242045924,
+            "unit": "ns",
+            "range": "± 13223821.51490256"
+          },
+          {
+            "name": "ExpressiveSharp.Benchmarks.GeneratorBenchmarks.RunGenerator_Incremental_ExpressiveChange(ExpressiveCount: 1000)",
+            "value": 239756579.5185185,
+            "unit": "ns",
+            "range": "± 13950988.632954119"
           }
         ]
       }
