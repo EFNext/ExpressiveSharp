@@ -39,7 +39,11 @@ Customer != null ? Customer.Email : default(string)
 Customer.Email
 ```
 
-This is safe for SQL databases where NULL propagation is handled natively by the database engine. See [Null-Conditional Rewrite](./null-conditional-rewrite) for a detailed explanation.
+This is safe for SQL databases where NULL propagation is handled natively by the database engine.
+
+The guard is kept when the checked value does not depend on a lambda parameter, for example a captured variable (`filter.Group?.Id`). Such a value is evaluated on the client before the query runs, where dereferencing `null` would throw instead of propagating.
+
+See [Null-Conditional Rewrite](./null-conditional-rewrite) for a detailed explanation.
 
 ---
 

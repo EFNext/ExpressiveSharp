@@ -163,6 +163,58 @@ public abstract class CapturedVariableTestBase : EFCoreRelationalTestBase
     }
 
     [TestMethod]
+    public async Task Where_NullConditionalOnCapturedLocal_KeepsNullGuard()
+    {
+        Customer? customer = null;
+
+        var results = await Context.ExpressiveOrders
+            .Where(o => o.CustomerId == customer?.Id)
+            .Select(o => o.Id)
+            .ToListAsync();
+
+        CollectionAssert.AreEquivalent(new[] { 3 }, results);
+    }
+
+    [TestMethod]
+    public async Task Where_NullConditionalOnCapturedMember_KeepsNullGuard()
+    {
+        var filter = new OrderFilter();
+
+        var results = await Context.ExpressiveOrders
+            .Where(o => o.CustomerId == filter.Customer?.Id)
+            .Select(o => o.Id)
+            .ToListAsync();
+
+        CollectionAssert.AreEquivalent(new[] { 3 }, results);
+    }
+
+    [TestMethod]
+    public async Task Where_ExpressiveMemberWithCapturedArgument_KeepsNullGuard()
+    {
+        var filter = new OrderFilter();
+
+        var results = await Context.Orders
+            .Where(o => o.BelongsTo(filter))
+            .Select(o => o.Id)
+            .ToListAsync();
+
+        CollectionAssert.AreEquivalent(new[] { 3 }, results);
+    }
+
+    [TestMethod]
+    public async Task Where_NullConditionalOnCapturedMember_WithValue_StillFilters()
+    {
+        var filter = new OrderFilter { Customer = new Customer { Id = 2 } };
+
+        var results = await Context.ExpressiveOrders
+            .Where(o => o.CustomerId == filter.Customer?.Id)
+            .Select(o => o.Id)
+            .ToListAsync();
+
+        CollectionAssert.AreEquivalent(new[] { 2 }, results);
+    }
+
+    [TestMethod]
     public async Task Where_CapturedInstanceProperty_TranslatesToSql()
     {
         var helper = new InstancePropertyCaptureHelper(Context, "STD");
@@ -359,4 +411,15 @@ public abstract class CapturedVariableTestBase : EFCoreRelationalTestBase
                 .ToListAsync();
         }
     }
+}
+
+public class OrderFilter
+{
+    public Customer? Customer { get; set; }
+}
+
+public static class OrderFilterExtensions
+{
+    [Expressive]
+    public static bool BelongsTo(this Order order, OrderFilter filter) => order.CustomerId == filter.Customer?.Id;
 }

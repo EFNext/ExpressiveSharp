@@ -262,4 +262,83 @@ public class RemoveNullConditionalPatternsTests
 
         Assert.IsNull(compiled(null, new NullTestInner { Value = "bob" }));
     }
+
+    private static ConditionalExpression NullGuardedValue(Expression receiver)
+        => Expression.Condition(
+            Expression.NotEqual(receiver, Expression.Constant(null, receiver.Type)),
+            Expression.Property(receiver, nameof(NullTestInner.Value)),
+            Expression.Constant(null, typeof(string)));
+
+    [TestMethod]
+    public void CapturedConstantReceiver_GuardIsKept()
+    {
+        var conditional = NullGuardedValue(Expression.Constant(null, typeof(NullTestInner)));
+
+        var result = _sut.Transform(conditional);
+
+        Assert.AreSame(conditional, result);
+    }
+
+    [TestMethod]
+    public void MemberOfCapturedObjectReceiver_GuardIsKept()
+    {
+        var captured = Expression.Constant(new NullTestOuter());
+        var conditional = NullGuardedValue(Expression.Property(captured, nameof(NullTestOuter.Inner)));
+
+        var result = _sut.Transform(conditional);
+
+        Assert.AreSame(conditional, result);
+        Assert.IsNull(Expression.Lambda<Func<string?>>(result).Compile()());
+    }
+
+    [TestMethod]
+    public void MemberOfParameterReceiver_GuardIsRemoved()
+    {
+        var outer = Expression.Parameter(typeof(NullTestOuter), "outer");
+        var conditional = NullGuardedValue(Expression.Property(outer, nameof(NullTestOuter.Inner)));
+
+        var result = _sut.Transform(conditional);
+
+        Assert.IsInstanceOfType<MemberExpression>(result);
+    }
+
+    [TestMethod]
+    public void ReceiverUsingOnlyItsOwnLambdaParameter_GuardIsKept()
+    {
+        var x = Expression.Parameter(typeof(NullTestOuter), "x");
+        var receiver = Expression.Invoke(
+            Expression.Lambda<Func<NullTestOuter, NullTestInner?>>(Expression.Property(x, nameof(NullTestOuter.Inner)), x),
+            Expression.Constant(new NullTestOuter()));
+        var conditional = NullGuardedValue(receiver);
+
+        var result = _sut.Transform(conditional);
+
+        Assert.AreSame(conditional, result);
+    }
+
+    [TestMethod]
+    public void IndexedReceiverDependingOnParameter_GuardIsRemoved()
+    {
+        var items = Expression.Parameter(typeof(NullTestInner[]), "items");
+        var conditional = NullGuardedValue(Expression.ArrayIndex(items, Expression.Constant(0)));
+
+        var result = _sut.Transform(conditional);
+
+        Assert.IsInstanceOfType<MemberExpression>(result);
+    }
+
+    [TestMethod]
+    public void ChainedNullConditionalOnCapturedObject_GuardsAreKept()
+    {
+        var captured = Expression.Constant(null, typeof(NullTestOuter));
+        var inner = Expression.Condition(
+            Expression.NotEqual(captured, Expression.Constant(null, typeof(NullTestOuter))),
+            Expression.Property(captured, nameof(NullTestOuter.Inner)),
+            Expression.Constant(null, typeof(NullTestInner)));
+        var conditional = NullGuardedValue(inner);
+
+        var result = _sut.Transform(conditional);
+
+        Assert.IsNull(Expression.Lambda<Func<string?>>(result).Compile()());
+    }
 }

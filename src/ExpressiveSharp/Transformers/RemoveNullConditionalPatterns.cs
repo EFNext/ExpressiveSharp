@@ -4,7 +4,9 @@ namespace ExpressiveSharp.Transformers;
 
 /// <summary>
 /// Simplifies <c>(x != null) ? x.Member : default(T)</c> to <c>x.Member</c> — useful for
-/// providers like EF Core where the database engine already null-propagates.
+/// providers like EF Core where the database engine already null-propagates. The guard is kept
+/// when <c>x</c> does not depend on a lambda parameter: such a value is evaluated on the client,
+/// where dereferencing <c>null</c> throws instead of propagating.
 /// </summary>
 public sealed class RemoveNullConditionalPatterns : ExpressionVisitor, IExpressionTreeTransformer
 {
@@ -24,7 +26,9 @@ public sealed class RemoveNullConditionalPatterns : ExpressionVisitor, IExpressi
         {
             var receiver = notEqual.Left;
 
-            if (AccessesReceiver(node.IfTrue, receiver) && !ContainsMethodCall(node.IfTrue))
+            if (AccessesReceiver(node.IfTrue, receiver)
+                && !ContainsMethodCall(node.IfTrue)
+                && DependsOnParameter(receiver))
             {
                 // If types differ (e.g., int? vs int from Convert), unwrap the Convert.
                 var result = Visit(node.IfTrue);
@@ -67,6 +71,57 @@ public sealed class RemoveNullConditionalPatterns : ExpressionVisitor, IExpressi
         }
 
         return false;
+    }
+
+    private static bool DependsOnParameter(Expression receiver)
+    {
+        var current = receiver;
+        while (true)
+        {
+            switch (current)
+            {
+                case ParameterExpression:
+                    return true;
+                case null or ConstantExpression:
+                    return false;
+                case MemberExpression member:
+                    current = member.Expression;
+                    break;
+                case UnaryExpression { NodeType: ExpressionType.Convert } convert:
+                    current = convert.Operand;
+                    break;
+                default:
+                    return FreeParameterFinder.HasFreeParameter(current);
+            }
+        }
+    }
+
+    private sealed class FreeParameterFinder : ExpressionVisitor
+    {
+        private readonly HashSet<ParameterExpression> _bound = [];
+        private bool _found;
+
+        public static bool HasFreeParameter(Expression expression)
+        {
+            var finder = new FreeParameterFinder();
+            finder.Visit(expression);
+            return finder._found;
+        }
+
+        public override Expression? Visit(Expression? node)
+            => _found ? node : base.Visit(node);
+
+        protected override Expression VisitLambda<T>(Expression<T> node)
+        {
+            _bound.UnionWith(node.Parameters);
+            return base.VisitLambda(node);
+        }
+
+        protected override Expression VisitParameter(ParameterExpression node)
+        {
+            _found |= !_bound.Contains(node);
+            return node;
+        }
     }
 
     private static bool IsNullConstant(Expression expr)
