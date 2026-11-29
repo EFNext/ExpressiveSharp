@@ -166,6 +166,15 @@ public abstract class ExpressiveExpansionTestBase : EFCoreRelationalTestBase
     }
 
     [TestMethod]
+    public async Task ExpressiveEnumMethod_NestedInExpressive_IsNotExpandedPerValue()
+    {
+        var query = Context.Orders.Where(o => o.IsActiveWithTag).Select(o => o.Id);
+
+        CollectionAssert.AreEquivalent(new[] { 1, 2, 4 }, await query.ToListAsync());
+        Assert.IsFalse(query.ToQueryString().Contains("CASE"), query.ToQueryString());
+    }
+
+    [TestMethod]
     public async Task CapturedVariable_WithExpressive_InSameQuery()
     {
         var minTotal = 200.0;

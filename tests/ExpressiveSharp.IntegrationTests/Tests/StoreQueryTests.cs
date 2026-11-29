@@ -125,6 +125,17 @@ public class StoreQueryTests
     }
 
     [TestMethod]
+    public void ExpressiveEnumMethod_NestedInExpressive_EvaluatesAgainstTheReceiver()
+    {
+        Expression<Func<Order, bool>> expr = o => o.IsActiveWithTag;
+        var expanded = (Expression<Func<Order, bool>>)expr.ExpandExpressives();
+
+        var ids = _runner.Where(expanded).Select(o => o.Id).ToList();
+
+        CollectionAssert.AreEquivalent(new[] { 1, 2, 4 }, ids);
+    }
+
+    [TestMethod]
     public void OrderByGrade_ThenByTotal_CompoundSort()
     {
         Expression<Func<Order, string>> gradeExpr = o => o.GetGrade();

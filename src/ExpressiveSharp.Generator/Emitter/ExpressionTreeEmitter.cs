@@ -754,6 +754,11 @@ internal sealed class ExpressionTreeEmitter
         if (method.ContainingType is { IsExtension: true })
             return false;
 
+        // An [Expressive] method is inlined at runtime, so its body is translated once against
+        // the receiver; expanding it per value would turn a simple predicate into a CASE chain.
+        if (IsExpressiveMethod(method))
+            return false;
+
         // Receiver could be the instance call's instance, or the first arg of an extension method.
         ITypeSymbol? receiverType = null;
         IOperation? receiverOperation = null;
@@ -902,6 +907,13 @@ internal sealed class ExpressionTreeEmitter
         resultVar = currentVar;
         return true;
     }
+
+    private static bool IsExpressiveMethod(IMethodSymbol method)
+        => (method.ReducedFrom ?? method).OriginalDefinition.GetAttributes().Any(a => a.AttributeClass is
+        {
+            Name: "ExpressiveAttribute",
+            ContainingNamespace: { Name: "ExpressiveSharp", ContainingNamespace.IsGlobalNamespace: true }
+        });
 
     private string EmitInvocation(IInvocationOperation invocation)
     {

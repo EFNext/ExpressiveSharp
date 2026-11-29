@@ -11,7 +11,8 @@ namespace ExpressiveSharp.CodeFixers;
 /// <summary>
 /// Reports EXP0025 when a member referenced inside an [Expressive] body, an
 /// <c>ExpressionPolyfill.Create()</c> lambda, or an <c>IExpressiveQueryable</c>
-/// LINQ lambda has an expandable body but is not marked [Expressive].
+/// LINQ lambda has an expandable body but is not marked [Expressive]. Calls on an enum receiver
+/// report EXP0033 instead, because the generator expands those per enum value.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
@@ -24,8 +25,16 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
+    public static readonly DiagnosticDescriptor EnumMethodExpandedPerValue = new(
+        id: "EXP0033",
+        title: "Enum method is expanded per enum value",
+        messageFormat: "Method '{0}' is called on an enum and is not marked [Expressive], so it is evaluated once per enum value and translated to a conditional over every value. Add [Expressive] to translate its body instead, or [NotExpressive] to silence this.",
+        category: "Design",
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true);
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(MemberCouldBeExpressive);
+        ImmutableArray.Create(MemberCouldBeExpressive, EnumMethodExpandedPerValue);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -77,7 +86,7 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
                 var argSymbol = context.SemanticModel.GetSymbolInfo(arg.Expression, context.CancellationToken);
                 if (argSymbol.Symbol is IMethodSymbol methodGroup)
                 {
-                    WarnIfMissingExpressive(context, methodGroup, arg.Expression.GetLocation());
+                    ReportIfMissingExpressive(context, methodGroup, arg.Expression.GetLocation(), MemberCouldBeExpressive);
                 }
             }
         }
@@ -110,6 +119,7 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
         {
             ISymbol? referencedSymbol = null;
             Location? location = null;
+            var descriptor = MemberCouldBeExpressive;
 
             if (node is InvocationExpressionSyntax invocation)
             {
@@ -117,9 +127,8 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
                 if (info.Symbol is not IMethodSymbol invokedMethod)
                     continue;
 
-                // Skip enum method calls — the generator expands these via TryEmitEnumMethodExpansion
-                if (HasEnumReceiver(invokedMethod, invocation, context.SemanticModel, context.CancellationToken))
-                    continue;
+                if (HasEnumReceiver(invokedMethod))
+                    descriptor = EnumMethodExpandedPerValue;
 
                 referencedSymbol = invokedMethod;
                 location = invocation.Expression is MemberAccessExpressionSyntax memberAccess
@@ -152,17 +161,13 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
             if (referencedSymbol is null || location is null)
                 continue;
 
-            WarnIfMissingExpressive(context, referencedSymbol, location);
+            ReportIfMissingExpressive(context, referencedSymbol, location, descriptor);
         }
     }
 
-    // Generator already expands enum/Nullable<Enum> receivers via TryEmitEnumMethodExpansion,
-    // so EXP0025 would be a false positive.
-    private static bool HasEnumReceiver(
-        IMethodSymbol method,
-        InvocationExpressionSyntax invocation,
-        SemanticModel semanticModel,
-        System.Threading.CancellationToken ct)
+    // The generator expands calls on enum/Nullable<Enum> receivers via TryEmitEnumMethodExpansion,
+    // so they still translate without [Expressive]; EXP0025 would be a false positive.
+    private static bool HasEnumReceiver(IMethodSymbol method)
     {
         ITypeSymbol? receiverType = null;
 
@@ -194,9 +199,8 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    // Mirrors ExpressionTreeEmitter.WarnIfMissingExpressive.
-    private static void WarnIfMissingExpressive(
-        SyntaxNodeAnalysisContext context, ISymbol symbol, Location location)
+    private static void ReportIfMissingExpressive(
+        SyntaxNodeAnalysisContext context, ISymbol symbol, Location location, DiagnosticDescriptor descriptor)
     {
         if (symbol.DeclaringSyntaxReferences.Length == 0)
             return;
@@ -222,7 +226,7 @@ public sealed class MissingExpressiveAnalyzer : DiagnosticAnalyzer
             .GetSyntax(context.CancellationToken).GetLocation();
 
         context.ReportDiagnostic(Diagnostic.Create(
-            MemberCouldBeExpressive,
+            descriptor,
             location,
             additionalLocations: new[] { declLocation },
             properties: null,

@@ -188,7 +188,7 @@ If first-execution latency is critical, warm up the cache by calling `ExpandExpr
 | Declaration patterns with named variables | Partial | Works in switch arms only |
 | String interpolation | Supported | Converted to `string.Concat` calls. Format specifiers (`:F2`, etc.) emit `ToString(format)` -- see warning below. Alignment specifiers are unsupported (EXP0008). |
 | Tuple literals | Supported | |
-| Enum method expansion | Supported | Expands enum extension methods into per-value ternary chains |
+| Enum method expansion | Supported | Expands enum extension methods into per-value ternary chains; methods marked `[Expressive]` are inlined instead |
 | C# 14 extension members | Supported | |
 | List patterns (fixed-length and slice) | Supported | |
 | Index/range (`^1`, `1..3`) | Supported | |
