@@ -18,6 +18,22 @@ namespace ExpressiveSharp.Services
 
         private readonly static ConcurrentDictionary<MemberInfo, LambdaExpression> _expressionCache = new();
 
+        // Caches misses as well as hits: every plain member in a query is looked up on each expansion.
+        private readonly static ConcurrentDictionary<MemberInfo, LambdaExpression?> _externalExpressionCache = new();
+        private static int _registryGeneration;
+
+        private readonly static ConcurrentQueue<Assembly> _assembliesLoadedSinceScan = new();
+        private static int _fullScanRequired = 1;
+
+        static ExpressiveResolver()
+        {
+            AppDomain.CurrentDomain.AssemblyLoad += static (_, args) =>
+            {
+                if (!args.LoadedAssembly.IsDynamic)
+                    _assembliesLoadedSinceScan.Enqueue(args.LoadedAssembly);
+            };
+        }
+
         /// <summary>
         /// Clears all process-level caches. For test harnesses and the docs prerenderer, where many
         /// short-lived snippet assemblies are loaded in sequence.
@@ -28,8 +44,8 @@ namespace ExpressiveSharp.Services
             _assemblyRegistries.Clear();
             _expressionCache.Clear();
             _reflectionCache.Clear();
-            Volatile.Write(ref _lastScannedAssemblyCount, 0);
             _assemblyScanFilter = null;
+            RequireFullScan();
         }
 
         /// <summary>
@@ -42,10 +58,22 @@ namespace ExpressiveSharp.Services
             _expressionCache.Clear();
             _reflectionCache.Clear();
             _assemblyRegistries.Clear();
-            Volatile.Write(ref _lastScannedAssemblyCount, 0);
+            RequireFullScan();
         }
 
         internal static bool IsExpressionCached(MemberInfo mi) => _expressionCache.ContainsKey(mi);
+
+        internal static bool IsExternalExpressionCached(MemberInfo mi) => _externalExpressionCache.ContainsKey(mi);
+
+        /// <summary>
+        /// Changes whenever the set of scanned assemblies may have changed, so callers can
+        /// invalidate caches derived from the loaded assemblies.
+        /// </summary>
+        internal static int GetRegistryGeneration()
+        {
+            EnsureAllRegistriesLoaded();
+            return Volatile.Read(ref _registryGeneration);
+        }
 
         internal static Func<Assembly, bool>? GetAssemblyScanFilter() => _assemblyScanFilter;
 
@@ -59,7 +87,7 @@ namespace ExpressiveSharp.Services
         internal static void SetAssemblyScanFilter(Func<Assembly, bool>? filter)
         {
             _assemblyScanFilter = filter;
-            Volatile.Write(ref _lastScannedAssemblyCount, 0);
+            RequireFullScan();
         }
 
         private readonly static ConditionalWeakTable<Type, string> _typeNameCache = new();
@@ -132,6 +160,25 @@ namespace ExpressiveSharp.Services
             // and no assembly registry has been lazily loaded yet.
             EnsureAllRegistriesLoaded();
 
+            if (_externalExpressionCache.TryGetValue(memberInfo, out var cached))
+                return cached;
+
+            var generation = Volatile.Read(ref _registryGeneration);
+            var found = FindExternalExpressionCore(memberInfo);
+
+            // A scan that completed meanwhile may have added a registry this lookup did not see.
+            if (generation == Volatile.Read(ref _registryGeneration))
+            {
+                _externalExpressionCache.TryAdd(memberInfo, found);
+                if (generation != Volatile.Read(ref _registryGeneration))
+                    _externalExpressionCache.TryRemove(memberInfo, out _);
+            }
+
+            return found;
+        }
+
+        private static LambdaExpression? FindExternalExpressionCore(MemberInfo memberInfo)
+        {
             LambdaExpression? found = null;
             Assembly? foundAssembly = null;
 
@@ -150,6 +197,7 @@ namespace ExpressiveSharp.Services
                     // Registry's static ctor failed — mark inert so we don't re-throw on every lookup.
                     ExpressiveEventSource.Log.RegistryInitializationFailed(kvp.Key, ex);
                     _assemblyRegistries[kvp.Key] = _nullRegistry;
+                    InvalidateExternalExpressions();
                     continue;
                 }
 
@@ -171,37 +219,55 @@ namespace ExpressiveSharp.Services
             return found;
         }
 
-        private static int _lastScannedAssemblyCount;
         private static readonly object _scanLock = new();
 
         /// <summary>
-        /// Rescans when new assemblies have been loaded since the previous scan
-        /// (matters for runtime-compiled assemblies).
+        /// Scans assemblies loaded since the previous scan (matters for runtime-compiled assemblies).
         /// </summary>
         private static void EnsureAllRegistriesLoaded()
         {
-            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            if (assemblies.Length == Volatile.Read(ref _lastScannedAssemblyCount)) return;
+            if (Volatile.Read(ref _fullScanRequired) == 0 && _assembliesLoadedSinceScan.IsEmpty)
+                return;
 
             lock (_scanLock)
             {
-                assemblies = AppDomain.CurrentDomain.GetAssemblies();
-                if (assemblies.Length == _lastScannedAssemblyCount) return;
-
                 var filter = _assemblyScanFilter;
-                foreach (var assembly in assemblies)
+
+                if (Interlocked.Exchange(ref _fullScanRequired, 0) == 1)
                 {
-                    if (assembly.IsDynamic)
-                        continue;
-
-                    if (filter is not null && !filter(assembly))
-                        continue;
-
-                    GetAssemblyRegistry(assembly);
+                    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                        LoadRegistry(assembly, filter);
                 }
 
-                Volatile.Write(ref _lastScannedAssemblyCount, assemblies.Length);
+                while (_assembliesLoadedSinceScan.TryDequeue(out var assembly))
+                    LoadRegistry(assembly, filter);
+
+                InvalidateExternalExpressions();
             }
+        }
+
+        private static void LoadRegistry(Assembly assembly, Func<Assembly, bool>? filter)
+        {
+            if (assembly.IsDynamic)
+                return;
+
+            if (filter is not null && !filter(assembly))
+                return;
+
+            GetAssemblyRegistry(assembly);
+        }
+
+        private static void RequireFullScan()
+        {
+            Volatile.Write(ref _fullScanRequired, 1);
+            InvalidateExternalExpressions();
+        }
+
+        // The generation is bumped before clearing so a lookup racing with this never leaves a stale entry.
+        private static void InvalidateExternalExpressions()
+        {
+            Interlocked.Increment(ref _registryGeneration);
+            _externalExpressionCache.Clear();
         }
 
         /// <summary>
@@ -211,6 +277,7 @@ namespace ExpressiveSharp.Services
         public static void EnsureRegistryLoaded(Assembly assembly)
         {
             GetAssemblyRegistry(assembly);
+            InvalidateExternalExpressions();
         }
 
         private static LambdaExpression ResolveExpressionCore(MemberInfo expressiveMemberInfo)

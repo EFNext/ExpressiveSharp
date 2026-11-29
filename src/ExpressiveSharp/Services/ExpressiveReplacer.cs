@@ -28,16 +28,16 @@ public class ExpressiveReplacer : ExpressionVisitor
     private static readonly ConditionalWeakTable<Type, StrongBox<bool>> _compilerGeneratedClosureCache = new();
 
     // Cached derived-override discovery for polymorphic dispatch (keyed by receiver type + base
-    // member). Discovery scans every loaded assembly; the cache is dropped when the assembly count
-    // changes (mirrors ExpressiveResolver) so runtime-compiled assemblies are picked up.
+    // member). Discovery scans every loaded assembly; the cache is dropped when the resolver sees
+    // new assemblies so runtime-compiled assemblies are picked up.
     private static readonly ConcurrentDictionary<(Type RootType, MemberInfo BaseMember), PolymorphicPlan> _polymorphicPlanCache = new();
-    private static int _polymorphicPlanAssemblyCount;
+    private static int _polymorphicPlanGeneration = -1;
 
     internal static void ClearCachesForMetadataUpdate()
     {
         _compilerGeneratedClosureCache.Clear();
         _polymorphicPlanCache.Clear();
-        Volatile.Write(ref _polymorphicPlanAssemblyCount, 0);
+        Volatile.Write(ref _polymorphicPlanGeneration, -1);
     }
 
     public ExpressiveReplacer(IExpressiveResolver resolver, bool polymorphicDispatch = true)
@@ -417,11 +417,11 @@ public class ExpressiveReplacer : ExpressionVisitor
 
     private PolymorphicPlan GetOrBuildPolymorphicPlan(Type rootType, MemberInfo baseMember)
     {
-        var count = AppDomain.CurrentDomain.GetAssemblies().Length;
-        if (count != Volatile.Read(ref _polymorphicPlanAssemblyCount))
+        var generation = ExpressiveResolver.GetRegistryGeneration();
+        if (generation != Volatile.Read(ref _polymorphicPlanGeneration))
         {
             _polymorphicPlanCache.Clear();
-            Volatile.Write(ref _polymorphicPlanAssemblyCount, count);
+            Volatile.Write(ref _polymorphicPlanGeneration, generation);
         }
 
         return _polymorphicPlanCache.GetOrAdd((rootType, baseMember),
