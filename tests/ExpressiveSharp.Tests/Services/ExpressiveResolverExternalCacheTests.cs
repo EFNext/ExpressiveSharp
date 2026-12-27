@@ -90,6 +90,31 @@ public class ExpressiveResolverExternalCacheTests
         Assert.IsFalse(ExpressiveResolver.IsExternalExpressionCached(PlainProperty));
     }
 
+    [TestMethod]
+    public void ConcurrentLookupsDuringScan_AllSeeTheMapping()
+    {
+        const int threadCount = 8;
+        var misses = 0;
+
+        for (var round = 0; round < 300; round++)
+        {
+            ExpressiveResolver.ResetAllCaches();
+
+            using var barrier = new Barrier(threadCount);
+            var threads = Enumerable.Range(0, threadCount).Select(_ => new Thread(() =>
+            {
+                barrier.SignalAndWait();
+                if (_resolver.FindExternalExpression(MappedMethod) is null)
+                    Interlocked.Increment(ref misses);
+            })).ToList();
+
+            threads.ForEach(t => t.Start());
+            threads.ForEach(t => t.Join());
+        }
+
+        Assert.AreEqual(0, misses);
+    }
+
     private static void LoadUnrelatedAssembly()
     {
         var context = new AssemblyLoadContext("resolver-cache-test");

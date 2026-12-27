@@ -24,6 +24,7 @@ namespace ExpressiveSharp.Services
 
         private readonly static ConcurrentQueue<Assembly> _assembliesLoadedSinceScan = new();
         private static int _fullScanRequired = 1;
+        private static int _scanInProgress;
 
         static ExpressiveResolver()
         {
@@ -226,23 +227,45 @@ namespace ExpressiveSharp.Services
         /// </summary>
         private static void EnsureAllRegistriesLoaded()
         {
-            if (Volatile.Read(ref _fullScanRequired) == 0 && _assembliesLoadedSinceScan.IsEmpty)
+            // _scanInProgress must be read last: the scanner raises it before it clears the two
+            // triggers, so a caller that sees both triggers clear either sees the scan running and
+            // waits on the lock, or the scan has finished. Returning while it runs would search a
+            // partially filled registry.
+            if (Volatile.Read(ref _fullScanRequired) == 0
+                && _assembliesLoadedSinceScan.IsEmpty
+                && Volatile.Read(ref _scanInProgress) == 0)
+            {
                 return;
+            }
 
             lock (_scanLock)
             {
-                var filter = _assemblyScanFilter;
-
-                if (Interlocked.Exchange(ref _fullScanRequired, 0) == 1)
+                Volatile.Write(ref _scanInProgress, 1);
+                try
                 {
-                    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                    var filter = _assemblyScanFilter;
+                    var scanned = false;
+
+                    if (Interlocked.Exchange(ref _fullScanRequired, 0) == 1)
+                    {
+                        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                            LoadRegistry(assembly, filter);
+                        scanned = true;
+                    }
+
+                    while (_assembliesLoadedSinceScan.TryDequeue(out var assembly))
+                    {
                         LoadRegistry(assembly, filter);
+                        scanned = true;
+                    }
+
+                    if (scanned)
+                        InvalidateExternalExpressions();
                 }
-
-                while (_assembliesLoadedSinceScan.TryDequeue(out var assembly))
-                    LoadRegistry(assembly, filter);
-
-                InvalidateExternalExpressions();
+                finally
+                {
+                    Volatile.Write(ref _scanInProgress, 0);
+                }
             }
         }
 
