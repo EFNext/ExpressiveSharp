@@ -41,10 +41,10 @@
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <PackageVersion Include="Testcontainers.MongoDb" Version="4.3.0" />
     <!-- Blazor WebAssembly host for the docs playground. -->
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.5" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" />
     <!-- Lets the playground register itself as an <expressive-playground>
          custom element so VitePress markdown can drop it inline. -->
-    <PackageVersion Include="Microsoft.AspNetCore.Components.CustomElements" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.CustomElements" Version="10.0.16" />
   </ItemGroup>
 </Project>
