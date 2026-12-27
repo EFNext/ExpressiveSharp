@@ -179,6 +179,43 @@ public class EnumTests : GeneratorTestBase
     }
 
     [TestMethod]
+    public Task ExpressiveEnumMethod_IsCalledDirectlyInsteadOfExpanded()
+    {
+        var compilation = CreateCompilation(
+            """
+            namespace Foo {
+                public enum Status
+                {
+                    Pending,
+                    Approved,
+                    Rejected,
+                }
+
+                public static class EnumExtensions
+                {
+                    [Expressive]
+                    public static bool IsApproved(this Status value) => value == Status.Approved;
+                }
+
+                public record Entity
+                {
+                    public int Id { get; set; }
+                    public Status Status { get; set; }
+
+                    [Expressive]
+                    public bool IsStatusApproved => Status.IsApproved();
+                }
+            }
+            """);
+        var result = RunExpressiveGenerator(compilation);
+
+        Assert.AreEqual(0, result.Diagnostics.Length);
+
+        var caller = result.GeneratedTrees.Single(t => t.FilePath.Contains("IsStatusApproved"));
+        return Verifier.Verify(caller.ToString());
+    }
+
+    [TestMethod]
     public Task ExpandEnumMethodsReturningInteger()
     {
         var compilation = CreateCompilation(

@@ -129,11 +129,40 @@ public sealed class AddExpressiveCodeFixProviderTests : GeneratorTestBase
             "Expected exactly one 'using ExpressiveSharp;' directive");
     }
 
+    [TestMethod]
+    public async Task AddsExpressiveAttribute_ToEnumMethod_ForEXP0033()
+    {
+        var source =
+            """
+            namespace Foo {
+                enum Status { Draft, Active }
+
+                static class StatusExtensions {
+                    public static bool IsActive(this Status status) => status == Status.Active;
+                }
+
+                class C {
+                    public Status Status { get; set; }
+
+                    [Expressive]
+                    public bool IsActive => Status.IsActive();
+                }
+            }
+            """;
+
+        var fixedSource = await ApplyCodeFixAsync(source, diagnosticId: "EXP0033");
+
+        var lines = fixedSource.Split('\n').Select(l => l.TrimEnd('\r')).ToArray();
+        var methodLine = System.Array.FindIndex(lines, l => l.Contains("public static bool IsActive"));
+        Assert.AreEqual("[Expressive]", lines[methodLine - 1].Trim());
+    }
+
     private async Task<string> ApplyCodeFixAsync(
         string declSource,
         string? callerSource = null,
         string declFileName = "TestFile.cs",
-        string callerFileName = "Caller.cs")
+        string callerFileName = "Caller.cs",
+        string diagnosticId = "EXP0025")
     {
         var workspace = new Microsoft.CodeAnalysis.AdhocWorkspace();
         var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest);
@@ -177,10 +206,10 @@ public sealed class AddExpressiveCodeFixProviderTests : GeneratorTestBase
             System.Collections.Immutable.ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
 
         var analyzerDiagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(CancellationToken.None);
-        var diagnostic = analyzerDiagnostics.FirstOrDefault(d => d.Id == "EXP0025");
-        Assert.IsNotNull(diagnostic, "Expected EXP0025 diagnostic to be emitted");
+        var diagnostic = analyzerDiagnostics.FirstOrDefault(d => d.Id == diagnosticId);
+        Assert.IsNotNull(diagnostic, $"Expected {diagnosticId} diagnostic to be emitted");
         Assert.IsTrue(diagnostic.AdditionalLocations.Count > 0,
-            "Expected additional location (declaration) on EXP0025");
+            $"Expected additional location (declaration) on {diagnosticId}");
 
         var usageTree = diagnostic.Location.SourceTree;
         Assert.IsNotNull(usageTree, "Diagnostic should have a source tree");

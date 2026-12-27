@@ -264,6 +264,57 @@ public class MissingExpressiveDiagnosticTests : GeneratorTestBase
 
         Assert.IsFalse(diagnostics.Any(d => d.Id == "EXP0025"),
             "Should not warn for enum extension method — generator expands these via TryEmitEnumMethodExpansion");
+
+        var expansion = diagnostics.Single(d => d.Id == "EXP0033");
+        Assert.AreEqual(DiagnosticSeverity.Info, expansion.Severity);
+        Assert.AreEqual(1, expansion.AdditionalLocations.Count);
+    }
+
+    private const string EnumMethodSource =
+        """
+        namespace Foo {
+            public enum OrderStatus { Pending, Approved, Rejected }
+
+            public static class OrderStatusExtensions {
+                ATTRIBUTE
+                public static bool IsOpen(this OrderStatus status) => status != OrderStatus.Rejected;
+            }
+
+            class Order {
+                public OrderStatus Status { get; set; }
+
+                [Expressive]
+                public bool IsOpen => Status.IsOpen();
+
+                [Expressive]
+                public string StatusName => Status.ToString();
+            }
+        }
+        """;
+
+    [TestMethod]
+    public async Task EnumMethod_MarkedExpressive_NoEXP0033()
+    {
+        var diagnostics = await RunAnalyzerAsync(EnumMethodSource.Replace("ATTRIBUTE", "[Expressive]"));
+
+        Assert.IsFalse(diagnostics.Any(d => d.Id is "EXP0033" or "EXP0025"));
+    }
+
+    [TestMethod]
+    public async Task EnumMethod_MarkedNotExpressive_NoEXP0033()
+    {
+        var diagnostics = await RunAnalyzerAsync(EnumMethodSource.Replace("ATTRIBUTE", "[NotExpressive]"));
+
+        Assert.IsFalse(diagnostics.Any(d => d.Id is "EXP0033" or "EXP0025"));
+    }
+
+    [TestMethod]
+    public async Task EnumMethod_Unmarked_ReportsEXP0033OnlyForSourceMethods()
+    {
+        var diagnostics = await RunAnalyzerAsync(EnumMethodSource.Replace("ATTRIBUTE", ""));
+
+        var expansion = diagnostics.Single(d => d.Id == "EXP0033");
+        StringAssert.Contains(expansion.GetMessage(), "IsOpen");
     }
 
     [TestMethod]
@@ -496,6 +547,8 @@ public class MissingExpressiveDiagnosticTests : GeneratorTestBase
 
         Assert.IsFalse(diagnostics.Any(d => d.Id == "EXP0025"),
             "Should not warn for enum extension method in IExpressiveQueryable LINQ lambda");
+        Assert.IsTrue(diagnostics.Any(d => d.Id == "EXP0033"),
+            "Expected EXP0033 for an unmarked enum extension method in an IExpressiveQueryable LINQ lambda");
     }
 
     // When a stub on the same type registers an expression for a member via

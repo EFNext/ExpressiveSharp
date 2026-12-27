@@ -14,6 +14,11 @@ public enum OrderStatus
 
 public static class OrderStatusExtensions
 {
+    private static readonly OrderStatus[] ActiveStatuses = [OrderStatus.Pending, OrderStatus.Approved];
+
+    [Expressive]
+    public static bool IsActive(this OrderStatus value) => ActiveStatuses.Contains(value);
+
     public static string GetDescription(this OrderStatus value)
     {
         return value switch

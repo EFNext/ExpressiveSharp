@@ -44,6 +44,9 @@ public class Order
     public bool IsLastFeatured => Id == FeaturedIds.Max();
 
     [Expressive]
+    public bool IsActiveWithTag => Status.IsActive() && Tag != null;
+
+    [Expressive]
     public string GetGrade() => Price switch
     {
         >= 100 => "Premium",

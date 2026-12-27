@@ -198,6 +198,8 @@ static internal class Diagnostics
     //   EXP0025 MemberCouldBeExpressive, EXP0026 StubNotResolved, EXP0027 NoStubExists,
     //   EXP0028 PlainQueryableMissingAsExpressive, EXP0029 ExpressiveQueryableDropout
     //     — analyzers in ExpressiveSharp.CodeFixers (paired with their code fix providers).
+    //   EXP0032 OverrideMissingExpressive, EXP0033 EnumMethodExpandedPerValue
+    //     — analyzers in ExpressiveSharp.CodeFixers.
     //   EXP0030 NtileRequiresPositiveBuckets, EXP0031 NavigationOffsetMustBeNonNegative
     //     — WindowFunctionLiteralArgsAnalyzer in ExpressiveSharp.EntityFrameworkCore.CodeFixers.
     //   EXP1001–EXP1003 — Projectables migration (MigrationAnalyzer, same assembly).
