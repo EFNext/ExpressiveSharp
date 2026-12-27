@@ -227,10 +227,7 @@ namespace ExpressiveSharp.Services
         /// </summary>
         private static void EnsureAllRegistriesLoaded()
         {
-            // _scanInProgress must be read last: the scanner raises it before it clears the two
-            // triggers, so a caller that sees both triggers clear either sees the scan running and
-            // waits on the lock, or the scan has finished. Returning while it runs would search a
-            // partially filled registry.
+            // Read order matters: _scanInProgress last, because the scanner raises it before clearing the triggers.
             if (Volatile.Read(ref _fullScanRequired) == 0
                 && _assembliesLoadedSinceScan.IsEmpty
                 && Volatile.Read(ref _scanInProgress) == 0)
